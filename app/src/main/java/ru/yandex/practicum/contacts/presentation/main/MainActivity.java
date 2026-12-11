@@ -28,7 +28,6 @@ import ru.yandex.practicum.contacts.model.ContactType;
 import ru.yandex.practicum.contacts.presentation.filter.FilterContactTypeDialogFragment;
 import ru.yandex.practicum.contacts.presentation.sort.SortDialogFragment;
 import ru.yandex.practicum.contacts.presentation.main.model.MenuClick;
-import ru.yandex.practicum.contacts.presentation.sort.model.SortType;
 import ru.yandex.practicum.contacts.ui.widget.DividerItemDecoration;
 import ru.yandex.practicum.contacts.utils.widget.EditTextUtils;
 
@@ -130,17 +129,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateUiState(MainUiState uiState) {
-        final Boolean finishActivity = uiState.actions.finishActivity.data;
+        final Boolean finishActivity = uiState.getActions().getFinishActivity().getData();
         if (finishActivity != null && finishActivity) {
             finish();
             return;
         }
-        binding.searchLayout.getRoot().setVisibility(uiState.searchVisibility ? View.VISIBLE : View.GONE);
-        binding.searchLayout.resetButton.setVisibility(uiState.resetSearchButtonVisibility ? View.VISIBLE : View.GONE);
-        if (uiState.actions.showSortTypeDialog.data != null) {
-            showSortDialog(uiState.actions.showSortTypeDialog.data);
+        binding.searchLayout.getRoot().setVisibility(uiState.isSearchVisibility() ? View.VISIBLE : View.GONE);
+        binding.searchLayout.resetButton.setVisibility(uiState.isResetSearchButtonVisibility() ? View.VISIBLE : View.GONE);
+        if (uiState.getActions().getShowSortTypeDialog().getData() != null) {
+            showSortDialog(uiState.getActions().getShowSortTypeDialog().getData());
         }
-        final Set<ContactType> filterContactTypes = uiState.actions.showFilterContactTypeDialog.data;
+        final Set<ContactType> filterContactTypes = uiState.getActions().getShowFilterContactTypeDialog().getData();
         if (filterContactTypes != null && filterContactTypes.size() > 0) {
             showFilterContactTypeDialog(filterContactTypes);
         }
@@ -148,17 +147,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateBadges(MainUiState uiState) {
-        updateBadge(uiState.menuBadges.sort, R.id.menu_sort);
-        updateBadge(uiState.menuBadges.filter, R.id.menu_filter);
-        updateBadge(uiState.menuBadges.search, R.id.menu_search);
+        updateBadge(uiState.getMenuBadges().getSort(), R.id.menu_sort);
+        updateBadge(uiState.getMenuBadges().getFilter(), R.id.menu_filter);
+        updateBadge(uiState.getMenuBadges().getSearch(), R.id.menu_search);
     }
 
     private void updateBadge(MainUiState.MenuBadge badge, @IdRes int menuItemId) {
         final BadgeDrawable drawable = Objects.requireNonNull(badges.get(menuItemId));
         if (badge != null) {
             drawable.setVisible(true);
-            if (badge.value > 0) {
-                drawable.setNumber(badge.value);
+            if (badge.getValue() > 0) {
+                drawable.setNumber(badge.getValue());
             } else {
                 drawable.clearNumber();
             }
@@ -173,7 +172,7 @@ public class MainActivity extends AppCompatActivity {
         badges.put(R.id.menu_search, createBadge());
     }
 
-    private void attachBadges(){
+    private void attachBadges() {
         for (Map.Entry<Integer, BadgeDrawable> entry : badges.entrySet()) {
             BadgeUtils.attachBadgeDrawable(entry.getValue(), binding.toolbar, entry.getKey());
         }
